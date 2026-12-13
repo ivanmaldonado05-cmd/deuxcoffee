@@ -243,5 +243,14 @@
   "course_lvl_3": "For those aiming higher: espresso, dialing in and bar technique.",
   "home_courses_title": "Learn coffee from the people who roast it",
   "home_courses_p": "Hands-on courses in small groups, taught by our barista team. Pick the one that fits your level.",
-  "home_courses_note": "All courses run from 9 am to 12 pm. Spots and sign-ups via WhatsApp:"
+  "home_courses_note": "All courses run from 9 am to 12 pm. Spots and sign-ups via WhatsApp:",
+  "lead_title": "Welcome to Deux!",
+  "lead_sub": "Leave your details to be the first to hear about promos, new releases and courses.",
+  "lead_name": "First name",
+  "lead_surname": "Last name",
+  "lead_phone": "WhatsApp number",
+  "lead_submit": "Enter the site",
+  "lead_err_name": "Please enter your first and last name.",
+  "lead_err_phone": "Please enter a valid number (digits only, with or without country code).",
+  "lead_legal": "We only use your details for Deux to contact you. We never share them with third parties."
 }

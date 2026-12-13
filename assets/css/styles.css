@@ -904,3 +904,37 @@ body.landing { overflow: hidden; }
   .course-pop__cta { padding-block: .65rem; }
   .course-pop__phone { margin-top: .45rem; }
 }
+
+/* ============ Registro obligatorio (pop-up centrado, el sitio se ve detrás) ============ */
+html.lead-lock, html.lead-lock body { overflow: hidden; }
+.lead-pop {
+  position: fixed; inset: 0; z-index: 450; display: grid; place-items: center; padding: 1rem;
+  background: rgba(23,19,15,.32); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  opacity: 0; transition: opacity .4s var(--ease);
+}
+.lead-pop.is-open { opacity: 1; }
+.lead-pop__panel {
+  width: min(400px, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto;
+  background: var(--paper); color: var(--ink); border-radius: var(--radius-lg);
+  padding: clamp(1.4rem, 3.5vw, 2rem); text-align: center;
+  box-shadow: 0 30px 80px -30px rgba(0,0,0,.6);
+  transform: translateY(18px) scale(.98); transition: transform .45s var(--ease);
+}
+.lead-pop.is-open .lead-pop__panel { transform: none; }
+.lead-pop__logo { display: block; width: 96px; height: auto; margin: 0 auto 1rem; }
+:root[data-theme="dark"] .lead-pop__logo { filter: invert(1) brightness(1.9); }
+.lead-pop__title { margin: 0; font-family: var(--font-heading); font-size: var(--step-2); font-weight: 500; line-height: 1.15; }
+.lead-pop__sub { margin: .5rem 0 1.2rem; color: var(--ink-70); font-size: .95rem; }
+.lead-pop__form { text-align: left; }
+.lead-pop__row { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.lead-pop .field { margin-bottom: .8rem; }
+.lead-pop .field label { font-size: .7rem; margin-bottom: .35rem; }
+.lead-pop .field input { padding: .7em .8em; font-size: 1rem; }
+.lead-pop .field input[aria-invalid="true"] { border-color: #b4452f; }
+.lead-pop__err { margin: -.2rem 0 .7rem; color: #b4452f; font-size: .82rem; }
+:root[data-theme="dark"] .lead-pop__err { color: #e48a76; }
+.lead-pop__submit { width: 100%; justify-content: center; margin-top: .3rem; }
+.lead-pop__legal { margin: .8rem 0 0; text-align: center; font-size: .72rem; color: var(--ink-55); line-height: 1.4; }
+@media (max-width: 420px) { .lead-pop__row { grid-template-columns: 1fr; gap: 0; } }
+.lead-pop__panel { position: relative; }
+.lead-pop__lang { position: absolute; top: .8rem; right: .8rem; transform: scale(.85); transform-origin: top right; }

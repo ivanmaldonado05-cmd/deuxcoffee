@@ -624,6 +624,124 @@
   }
   function cartClear() { cart = []; cartSave(); cartRender(); }
 
+  /* ---------- REGISTRO OBLIGATORIO (nombre, apellido, número) ---------- */
+  var LEAD_KEY = "deux-lead";
+  function leadGet() { try { return JSON.parse(localStorage.getItem(LEAD_KEY)); } catch (e) { return null; } }
+  function leadSet(v) { try { localStorage.setItem(LEAD_KEY, JSON.stringify(v)); } catch (e) {} }
+  function leadDone() { return !!leadGet(); }
+  var leadWaiters = [];
+  var leadShown = false;
+  function leadJustDone() { return leadShown; }
+  function whenLeadDone(fn) { if (leadDone()) fn(); else leadWaiters.push(fn); }
+
+  function leadSend(lead) {
+    var url = window.DEUX_DATA && window.DEUX_DATA.leadsEndpoint;
+    if (!url || lead.sent) return;
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead.data) })
+      .then(function (r) { if (r.ok) { lead.sent = true; leadSet(lead); } })
+      .catch(function () {});
+  }
+
+  var leadEl = null;
+  function leadHTML(vals) {
+    vals = vals || {};
+    function f(id, key, type, ac, ph) {
+      return '<div class="field"><label for="' + id + '">' + esc(t(key)) + "</label>" +
+        '<input id="' + id + '" name="' + id + '" type="' + type + '" autocomplete="' + ac + '" required' +
+        (ph ? ' placeholder="' + esc(ph) + '"' : "") + (type === "tel" ? ' inputmode="tel"' : "") +
+        ' value="' + esc(vals[id] || "") + '"></div>';
+    }
+    var langs = ["es", "pt", "en"].map(function (l) {
+      return '<button class="lang__btn" type="button" data-lang="' + l + '" aria-pressed="' + (lang() === l) + '">' + l.toUpperCase() + "</button>";
+    }).join("");
+    return '<div class="lead-pop__panel" role="dialog" aria-modal="true" aria-labelledby="lead-title">' +
+      '<div class="lang lead-pop__lang" role="group" aria-label="Idioma / Language">' + langs + "</div>" +
+      '<img class="lead-pop__logo" src="' + IMG + 'logo.webp" alt="Deux Coffee Roasters" width="110" height="31">' +
+      '<h2 class="lead-pop__title" id="lead-title">' + esc(t("lead_title")) + "</h2>" +
+      '<p class="lead-pop__sub">' + esc(t("lead_sub")) + "</p>" +
+      '<form class="lead-pop__form" novalidate>' +
+        '<div class="lead-pop__row">' +
+          f("lead-nombre", "lead_name", "text", "given-name") +
+          f("lead-apellido", "lead_surname", "text", "family-name") +
+        "</div>" +
+        f("lead-tel", "lead_phone", "tel", "tel", "0981 123 456") +
+        '<p class="lead-pop__err" hidden></p>' +
+        '<button class="btn lead-pop__submit" type="submit">' + esc(t("lead_submit")) + "</button>" +
+        '<p class="lead-pop__legal">' + esc(t("lead_legal")) + "</p>" +
+      "</form></div>";
+  }
+  function leadValues() {
+    var o = {};
+    ["lead-nombre", "lead-apellido", "lead-tel"].forEach(function (id) {
+      var i = document.getElementById(id); o[id] = i ? i.value : "";
+    });
+    return o;
+  }
+  function leadBind() {
+    var form = leadEl.querySelector("form");
+    var err = leadEl.querySelector(".lead-pop__err");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = leadValues();
+      var nombre = v["lead-nombre"].trim(), apellido = v["lead-apellido"].trim(), tel = v["lead-tel"].trim();
+      var digits = tel.replace(/\D/g, "");
+      var bad = null;
+      if (nombre.length < 2) bad = "lead-nombre";
+      else if (apellido.length < 2) bad = "lead-apellido";
+      else if (digits.length < 8 || digits.length > 15 || /[^\d\s()+.-]/.test(tel)) bad = "lead-tel";
+      leadEl.querySelectorAll("input").forEach(function (i) { i.removeAttribute("aria-invalid"); });
+      if (bad) {
+        var bi = document.getElementById(bad);
+        bi.setAttribute("aria-invalid", "true"); bi.focus();
+        err.textContent = t(bad === "lead-tel" ? "lead_err_phone" : "lead_err_name");
+        err.hidden = false;
+        return;
+      }
+      var lead = { sent: false, data: {
+        nombre: nombre, apellido: apellido, telefono: tel,
+        idioma: lang(), pagina: location.pathname.split("/").pop() || "index.html",
+        fecha: new Date().toISOString()
+      } };
+      leadSet(lead);
+      leadSend(lead);
+      if (window.gtag) { try { window.gtag("event", "generate_lead"); } catch (x) {} }
+      leadClose();
+    });
+  }
+  function leadClose() {
+    if (!leadEl) return;
+    var p = leadEl; leadEl = null;
+    p.classList.remove("is-open");
+    document.documentElement.classList.remove("lead-lock");
+    setTimeout(function () { p.remove(); }, 400);
+    var w = leadWaiters; leadWaiters = [];
+    w.forEach(function (fn) { fn(); });
+  }
+  function initLeadForm() {
+    var saved = leadGet();
+    if (saved) { leadSend(saved); return; } // ya registrado: reintenta el envío si quedó pendiente
+    var onLanding = document.body.classList.contains("landing");
+    setTimeout(function () {
+      if (leadDone() || leadEl) return;
+      leadShown = true;
+      leadEl = el("div", "lead-pop");
+      leadEl.innerHTML = leadHTML();
+      document.body.appendChild(leadEl);
+      document.documentElement.classList.add("lead-lock");
+      leadBind();
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (!leadEl) return;
+        leadEl.classList.add("is-open");
+        var first = document.getElementById("lead-nombre"); if (first) first.focus({ preventScroll: true });
+      }); });
+    }, onLanding ? 2200 : 700);
+  }
+  function leadRerender() {
+    if (!leadEl) return;
+    var v = leadValues();
+    leadEl.innerHTML = leadHTML(v); leadBind();
+  }
+
   /* ---------- CURSOS DE BARISMO ---------- */
   var COURSE_KEY = "deux-course-popup";
   function courseDays(n) { return n + " " + t(n === 1 ? "course_day" : "course_days"); }
@@ -688,7 +806,7 @@
     if (!window.DEUX_DATA || !window.DEUX_DATA.courses) return;
     if (document.body.classList.contains("landing")) return; // la landing con video queda limpia; aparece en la página siguiente
     try { if (sessionStorage.getItem(COURSE_KEY)) return; } catch (e) {}
-    setTimeout(function () {
+    whenLeadDone(function () { setTimeout(function () {
       try { if (sessionStorage.getItem(COURSE_KEY)) return; sessionStorage.setItem(COURSE_KEY, "1"); } catch (e) {}
       coursePop = el("aside", "course-pop");
       coursePop.setAttribute("role", "complementary");
@@ -697,7 +815,7 @@
       document.body.appendChild(coursePop);
       courseBind();
       requestAnimationFrame(function () { requestAnimationFrame(function () { if (coursePop) coursePop.classList.add("is-open"); }); });
-    }, 4500);
+    }, leadJustDone() ? 6000 : 4500); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") courseClose(); });
   }
   function courseRerender() {
@@ -716,6 +834,7 @@
     renderBranchDetail();
     renderCourses();
     courseRerender();
+    leadRerender();
     cartRender();
   }
   document.addEventListener("deux:i18n", renderAll);
@@ -803,6 +922,7 @@
     cartLoad();
     cartInjectUI();
     cartRender();
+    initLeadForm();
     initCoursePopup();
     var y = document.querySelector("[data-year]");
     if (y) y.textContent = new Date().getFullYear();

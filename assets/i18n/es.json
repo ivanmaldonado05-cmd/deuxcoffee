@@ -243,5 +243,14 @@
   "course_lvl_3": "Para quien busca un nivel superior: espresso, calibración y técnica de barra.",
   "home_courses_title": "Aprendé café con quienes lo tuestan",
   "home_courses_p": "Cursos prácticos y en grupos chicos, dictados por nuestro equipo de baristas. Elegí el que va con tu nivel.",
-  "home_courses_note": "Todos los cursos son de 9 a 12 hs. Cupos e inscripciones por WhatsApp:"
+  "home_courses_note": "Todos los cursos son de 9 a 12 hs. Cupos e inscripciones por WhatsApp:",
+  "lead_title": "¡Bienvenido a Deux!",
+  "lead_sub": "Dejanos tus datos para enterarte primero de promos, lanzamientos y cursos.",
+  "lead_name": "Nombre",
+  "lead_surname": "Apellido",
+  "lead_phone": "Número de WhatsApp",
+  "lead_submit": "Entrar al sitio",
+  "lead_err_name": "Completá tu nombre y apellido.",
+  "lead_err_phone": "Ingresá un número válido (solo números, con o sin código de país).",
+  "lead_legal": "Usamos tus datos solo para comunicarnos con vos desde Deux. No los compartimos con terceros."
 }
