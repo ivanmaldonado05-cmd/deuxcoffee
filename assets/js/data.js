@@ -105,6 +105,15 @@ window.DEUX_DATA = {
     { n: "Vaso térmico Deux",               img: "store-vaso-termico",      price: null }
   ],
 
+  /* ---------- CURSOS DE BARISMO (pop-up + sección en Inicio) ----------
+     Todos de 9 a 12 hs. Precios en Guaraníes. Textos de nivel/duración en i18n. */
+  courses: [
+    { n: "One Day Class",      img: "curso-v60",      days: 1, price: 500000,  level: "course_lvl_1" },
+    { n: "Latte Art Workshop", img: "curso-latteart", days: 3, price: 1000000, level: "course_lvl_2" },
+    { n: "Barista Foundation", img: "curso-maquina",  days: 4, price: 2500000, level: "course_lvl_3" }
+  ],
+  coursesWhatsApp: "595973853007",
+
   /* opciones de molienda (pop-up al agregar café) */
   grindOptions: ["En grano", "Espresso", "V60 / Filtrado", "Prensa Francesa", "Moka", "No estoy seguro"]
 };

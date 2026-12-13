@@ -855,3 +855,52 @@ body.landing { overflow: hidden; }
 @media (max-width: 780px) {
   .landing-enter { display: inline-block; top: auto; bottom: 76px; }
 }
+
+/* ============ Cursos de barismo — sección en Inicio ============ */
+.courses-grid { display: grid; gap: clamp(1rem, 2vw, 1.6rem); grid-template-columns: repeat(3, 1fr); }
+.course-card .course-card__media { aspect-ratio: 1; }
+.course-card .course-card__media img { object-position: 50% 35%; }
+.course-card__meta { margin: 0; font-family: var(--font-heading); text-transform: uppercase; letter-spacing: .14em; font-size: .7rem; color: var(--amber-deep); }
+.course-card__price { margin: .2rem 0 0; font-family: var(--font-heading); font-size: var(--step-1); font-weight: 500; color: var(--ink); }
+.courses-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-top: clamp(1.6rem, 3vw, 2.4rem); }
+.courses-foot p { margin: 0; color: var(--ink-70); }
+.courses-foot p a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+@media (max-width: 860px) { .courses-grid { grid-template-columns: 1fr; max-width: 460px; } .course-card .course-card__media { aspect-ratio: 16/11; } }
+
+/* ============ Cursos — pop-up discreto (esquina inferior izquierda) ============ */
+.course-pop {
+  position: fixed; left: 18px; bottom: 18px; z-index: 150;
+  width: min(330px, calc(100vw - 36px)); max-height: calc(100dvh - 36px); overflow-y: auto;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); box-shadow: 0 24px 60px -24px rgba(23,19,15,.55);
+  opacity: 0; transform: translateY(24px); pointer-events: none;
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+}
+.course-pop.is-open { opacity: 1; transform: none; pointer-events: auto; }
+.course-pop__img { display: block; width: 100%; height: 112px; object-fit: cover; object-position: 50% 60%; }
+.course-pop__close {
+  position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0;
+  background: rgba(250,248,244,.9); color: #1A1714; font-size: 1.25rem; line-height: 1; display: grid; place-content: center; cursor: pointer;
+}
+.course-pop__close:hover { background: #fff; }
+.course-pop__body { padding: 1rem 1.1rem 1.1rem; }
+.course-pop__eyebrow { margin: 0 0 .25rem; font-family: var(--font-heading); text-transform: uppercase; letter-spacing: .14em; font-size: .68rem; color: var(--amber-deep); }
+.course-pop__title { margin: 0 0 .75rem; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 500; line-height: 1.2; }
+.course-pop__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
+.course-pop__list li { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; padding: .45rem 0; border-bottom: 1px solid var(--line-2); font-size: .88rem; }
+.course-pop__name small { margin-left: .4em; color: var(--ink-55); font-size: .74rem; }
+.course-pop__price { font-family: var(--font-heading); font-weight: 500; white-space: nowrap; }
+.course-pop__hours { margin: .6rem 0 .8rem; font-size: .78rem; color: var(--ink-55); }
+.course-pop__cta { width: 100%; justify-content: center; gap: .5rem; padding-block: .75rem; font-size: .74rem; }
+.course-pop__phone { margin: .6rem 0 0; text-align: center; font-size: .78rem; color: var(--ink-55); }
+.course-pop__phone a { color: var(--ink); white-space: nowrap; }
+@media (max-width: 560px) {
+  .course-pop { left: 10px; right: 10px; bottom: 10px; width: auto; }
+  .course-pop__img { height: 70px; }
+  .course-pop__body { padding: .8rem .95rem .9rem; }
+  .course-pop__title { font-size: 1.02rem; margin-bottom: .5rem; }
+  .course-pop__list li { padding: .32rem 0; font-size: .84rem; }
+  .course-pop__hours { margin: .45rem 0 .6rem; }
+  .course-pop__cta { padding-block: .65rem; }
+  .course-pop__phone { margin-top: .45rem; }
+}

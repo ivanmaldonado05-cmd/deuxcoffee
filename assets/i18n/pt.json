@@ -228,5 +228,20 @@
   "footer_follow": "Siga",
   "footer_hours": "Horário geral a confirmar",
   "footer_rights": "Todos os direitos reservados.",
-  "footer_madewith": "Redesign do site"
+  "footer_madewith": "Redesign do site",
+  "course_eyebrow": "Cursos de barista",
+  "course_pop_title": "Aprenda café com nossos baristas",
+  "course_hours": "Todos os cursos: das 9h às 12h",
+  "course_cta": "Consultar pelo WhatsApp",
+  "course_or_call": "ou ligue para",
+  "course_close": "Fechar",
+  "course_day": "dia",
+  "course_days": "dias",
+  "course_wa_msg": "Olá Deux! Quero informações sobre os cursos de barista.",
+  "course_lvl_1": "Para iniciantes. Uma manhã para conhecer o café especial e prepará-lo em casa.",
+  "course_lvl_2": "Requer base de barista. Vaporização do leite e desenhos de latte art.",
+  "course_lvl_3": "Para quem busca um nível superior: espresso, calibração e técnica de balcão.",
+  "home_courses_title": "Aprenda café com quem o torra",
+  "home_courses_p": "Cursos práticos e em grupos pequenos, ministrados pela nossa equipe de baristas. Escolha o do seu nível.",
+  "home_courses_note": "Todos os cursos são das 9h às 12h. Vagas e inscrições pelo WhatsApp:"
 }

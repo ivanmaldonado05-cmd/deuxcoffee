@@ -624,6 +624,87 @@
   }
   function cartClear() { cart = []; cartSave(); cartRender(); }
 
+  /* ---------- CURSOS DE BARISMO ---------- */
+  var COURSE_KEY = "deux-course-popup";
+  function courseDays(n) { return n + " " + t(n === 1 ? "course_day" : "course_days"); }
+  function courseWaLink() {
+    var d = window.DEUX_DATA || {};
+    return "https://wa.me/" + (d.coursesWhatsApp || "595973853007") + "?text=" + encodeURIComponent(t("course_wa_msg"));
+  }
+  function coursePhone() {
+    var n = (window.DEUX_DATA && window.DEUX_DATA.coursesWhatsApp) || "595973853007";
+    return "+" + n.slice(0, 3) + " " + n.slice(3, 6) + " " + n.slice(6, 9) + " " + n.slice(9);
+  }
+
+  // Sección en Inicio (home.html → #courses-root)
+  function renderCourses() {
+    var root = document.getElementById("courses-root");
+    if (!root || !window.DEUX_DATA || !window.DEUX_DATA.courses) return;
+    root.innerHTML = window.DEUX_DATA.courses.map(function (c) {
+      return '<article class="card course-card">' +
+        '<div class="card__media course-card__media"><img src="' + IMG + c.img + '.webp" alt="' + esc(c.n) + '" width="720" height="900" loading="lazy"></div>' +
+        '<div class="card__body">' +
+          '<p class="course-card__meta">' + esc(courseDays(c.days)) + " · 9 – 12 hs</p>" +
+          '<h3 class="card__name">' + esc(c.n) + "</h3>" +
+          '<p class="card__desc">' + esc(t(c.level)) + "</p>" +
+          '<p class="course-card__price">' + CUR + " " + fmtNum(c.price) + "</p>" +
+        "</div></article>";
+    }).join("");
+    var wa = document.getElementById("courses-wa");
+    if (wa) wa.href = courseWaLink();
+    var ph = document.getElementById("courses-phone");
+    if (ph) { ph.textContent = coursePhone(); ph.href = "tel:+" + ((window.DEUX_DATA.coursesWhatsApp) || ""); }
+  }
+
+  // Pop-up discreto (tarjeta en la esquina), una vez por visita, en cualquier página
+  var coursePop = null;
+  function coursePopupHTML() {
+    var list = window.DEUX_DATA.courses.map(function (c) {
+      return '<li><span class="course-pop__name">' + esc(c.n) + '<small>· ' + esc(courseDays(c.days)) + "</small></span>" +
+        '<span class="course-pop__price">' + CUR + " " + fmtNum(c.price) + "</span></li>";
+    }).join("");
+    return '<button class="course-pop__close" type="button" aria-label="' + esc(t("course_close")) + '">&times;</button>' +
+      '<img class="course-pop__img" src="' + IMG + 'curso-popup.webp" alt="" width="800" height="520">' +
+      '<div class="course-pop__body">' +
+        '<p class="course-pop__eyebrow">' + esc(t("course_eyebrow")) + "</p>" +
+        '<h3 class="course-pop__title">' + esc(t("course_pop_title")) + "</h3>" +
+        '<ul class="course-pop__list">' + list + "</ul>" +
+        '<p class="course-pop__hours">' + esc(t("course_hours")) + "</p>" +
+        '<a class="btn course-pop__cta" href="' + courseWaLink() + '" target="_blank" rel="noopener">' + WA_GLYPH + "<span>" + esc(t("course_cta")) + "</span></a>" +
+        '<p class="course-pop__phone">' + esc(t("course_or_call")) + ' <a href="tel:+' + window.DEUX_DATA.coursesWhatsApp + '">' + esc(coursePhone()) + "</a></p>" +
+      "</div>";
+  }
+  function courseClose() {
+    if (!coursePop) return;
+    var p = coursePop; coursePop = null;
+    p.classList.remove("is-open");
+    setTimeout(function () { p.remove(); }, 400);
+  }
+  function courseBind() {
+    coursePop.querySelector(".course-pop__close").addEventListener("click", courseClose);
+    coursePop.querySelector(".course-pop__cta").addEventListener("click", function () { setTimeout(courseClose, 300); });
+  }
+  function initCoursePopup() {
+    if (!window.DEUX_DATA || !window.DEUX_DATA.courses) return;
+    if (document.body.classList.contains("landing")) return; // la landing con video queda limpia; aparece en la página siguiente
+    try { if (sessionStorage.getItem(COURSE_KEY)) return; } catch (e) {}
+    setTimeout(function () {
+      try { if (sessionStorage.getItem(COURSE_KEY)) return; sessionStorage.setItem(COURSE_KEY, "1"); } catch (e) {}
+      coursePop = el("aside", "course-pop");
+      coursePop.setAttribute("role", "complementary");
+      coursePop.setAttribute("aria-label", t("course_eyebrow"));
+      coursePop.innerHTML = coursePopupHTML();
+      document.body.appendChild(coursePop);
+      courseBind();
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (coursePop) coursePop.classList.add("is-open"); }); });
+    }, 4500);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") courseClose(); });
+  }
+  function courseRerender() {
+    if (!coursePop) return;
+    coursePop.innerHTML = coursePopupHTML(); courseBind();
+  }
+
   /* ---------- render en cambio de idioma ---------- */
   function renderAll() {
     renderMenu();
@@ -633,6 +714,8 @@
     }
     renderStore();
     renderBranchDetail();
+    renderCourses();
+    courseRerender();
     cartRender();
   }
   document.addEventListener("deux:i18n", renderAll);
@@ -720,6 +803,7 @@
     cartLoad();
     cartInjectUI();
     cartRender();
+    initCoursePopup();
     var y = document.querySelector("[data-year]");
     if (y) y.textContent = new Date().getFullYear();
     observeReveals();

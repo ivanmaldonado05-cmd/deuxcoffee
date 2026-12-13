@@ -228,5 +228,20 @@
   "footer_follow": "Follow",
   "footer_hours": "General hours to be confirmed",
   "footer_rights": "All rights reserved.",
-  "footer_madewith": "Site redesign"
+  "footer_madewith": "Site redesign",
+  "course_eyebrow": "Barista courses",
+  "course_pop_title": "Learn coffee with our baristas",
+  "course_hours": "All courses: 9 am to 12 pm",
+  "course_cta": "Ask on WhatsApp",
+  "course_or_call": "or call",
+  "course_close": "Close",
+  "course_day": "day",
+  "course_days": "days",
+  "course_wa_msg": "Hi Deux! I'd like information about the barista courses.",
+  "course_lvl_1": "For beginners. One morning to discover specialty coffee and brew it at home.",
+  "course_lvl_2": "Requires a barista foundation. Milk texturing and latte art designs.",
+  "course_lvl_3": "For those aiming higher: espresso, dialing in and bar technique.",
+  "home_courses_title": "Learn coffee from the people who roast it",
+  "home_courses_p": "Hands-on courses in small groups, taught by our barista team. Pick the one that fits your level.",
+  "home_courses_note": "All courses run from 9 am to 12 pm. Spots and sign-ups via WhatsApp:"
 }
