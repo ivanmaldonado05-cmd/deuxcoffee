@@ -87,15 +87,15 @@ window.DEUX_DATA = {
      - Precios en Guaraníes.  grind:true → abre pop-up de molienda al agregar.
      - bestseller:true → sticker "Más vendido". */
   store: [
-    { n: "Café Red Catuai · 500g",          img: "store-red-catuai-500",    price: 150000, grind: true, bestseller: true,
+    { n: "Café Red Catuai · 500g",          img: "store-red-catuai-500",    price: 160000, grind: true, bestseller: true,
       notes: "Chocolate, almendrado", brew: "Espresso, Cafetera Italiana, Aeropress" },
-    { n: "Café Red Catuai Brazil · 250g",   img: "store-red-catuai-250",    price: 80000,  grind: true, bestseller: true,
+    { n: "Café Red Catuai Brazil · 250g",   img: "store-red-catuai-250",    price: 85000,  grind: true, bestseller: true,
       notes: "Chocolate, almendrado", brew: "Espresso, Cafetera Italiana, Aeropress" },
-    { n: "Café Yellow Bourbon · 500g",      img: "store-yellow-bourbon-500",price: 150000, grind: true,
+    { n: "Café Yellow Bourbon · 500g",      img: "store-yellow-bourbon-500",price: 160000, grind: true,
       notes: "Naranja, miel", brew: "Espresso, Cafetera Italiana, Aeropress" },
-    { n: "Café Yellow Bourbon Brazil · 250g", img: "store-yellow-bourbon-250", price: 80000, grind: true,
+    { n: "Café Yellow Bourbon Brazil · 250g", img: "store-yellow-bourbon-250", price: 85000, grind: true,
       notes: "Naranja, miel", brew: "Espresso, Cafetera Italiana, Aeropress" },
-    { n: "Café Ethiopian Yirgacheffe · 250g", img: "store-ethiopian-250",   price: 150000, grind: true,
+    { n: "Café Ethiopian Yirgacheffe · 250g", img: "store-ethiopian-250",   price: 160000, grind: true,
       notes: "Jazmín, durazno, floral", brew: "Filtrados (V60, Kalita, Chemex)" },
     { n: "Juego de cafeteras Deux",         img: "store-juego-cafeteras",   price: null },
     { n: "Timemore Kettle",                 img: "store-timemore-kettle",   price: null },

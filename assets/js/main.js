@@ -412,7 +412,7 @@
     var ok = cart.every(function (i) { return priceBase(i.price) != null; });
     if (!ok) return null;
     var sum = cart.reduce(function (a, i) { return a + Number(priceBase(i.price)) * i.qty; }, 0);
-    return sum - coffeeDiscountAmount();
+    return sum;
   }
   function fmtNum(n) { try { return n.toLocaleString("es-PY"); } catch (e) { return String(n); } }
   function cartTotalText() {
@@ -427,16 +427,10 @@
     cartSave(); cartRender();
   }
 
-  /* ---- descuento por café en grano: 2u=10%, 3u+=15% (mezclando variedades) ---- */
+  /* ---- promo: 3 cafés o más (mezclando variedades) = envío gratis a todo el país ---- */
+  var FREE_SHIP_MIN = 3;
   function coffeeUnits() { return cart.reduce(function (a, i) { return a + (i.coffee ? i.qty : 0); }, 0); }
-  function coffeeDiscountRate() { var u = coffeeUnits(); return u >= 3 ? 0.15 : (u === 2 ? 0.10 : 0); }
-  function coffeeSubtotal() {
-    return cart.reduce(function (a, i) {
-      if (!i.coffee) return a;
-      var b = priceBase(i.price); return b == null ? a : a + Number(b) * i.qty;
-    }, 0);
-  }
-  function coffeeDiscountAmount() { return Math.round(coffeeSubtotal() * coffeeDiscountRate()); }
+  function freeShipping() { return coffeeUnits() >= FREE_SHIP_MIN; }
   function cartSetQty(id, q) {
     var it = cartFind(id); if (!it) return;
     it.qty = Math.max(0, q);
@@ -478,8 +472,7 @@
       return "• " + i.name + g + " ×" + i.qty + lt;
     });
     var msg = t("cart_greeting") + "\n\n" + lines.join("\n");
-    var rate = coffeeDiscountRate();
-    if (rate > 0) msg += "\n\n" + t("cart_discount") + " (" + Math.round(rate * 100) + "%): -" + CUR + " " + fmtNum(coffeeDiscountAmount());
+    if (freeShipping()) msg += "\n\n" + t("cart_free_ship");
     msg += "\n\n" + t("cart_total") + ": " + cartTotalText();
     msg += "\n" + t("cart_delivery") + ": " + method;
     if (address) msg += "\n" + t("cart_address") + ": " + address;
@@ -491,8 +484,8 @@
   function openDeliveryPopup() {
     var methods = [
       { key: "pickup",   label: t("deliv_pickup"),   free: true },
-      { key: "cde",      label: t("deliv_cde"),      free: false },
-      { key: "national", label: t("deliv_national"), free: false }
+      { key: "cde",      label: t("deliv_cde"),      free: freeShipping() },
+      { key: "national", label: t("deliv_national"), free: freeShipping() }
     ];
     var optsHTML = methods.map(function (mth, i) {
       return '<button class="deliv-opt' + (i === 0 ? " is-sel" : "") + '" type="button" data-key="' + mth.key + '">' +
@@ -612,10 +605,10 @@
             '<span class="cart-item__price">' + priceText(i.price) + "</span>" +
           "</div></div></div>";
     }).join("");
-    var rate = coffeeDiscountRate();
-    var discLine = rate > 0
-      ? '<div class="cart-disc"><span>' + esc(t("cart_discount")) + " (" + Math.round(rate * 100) + '%)</span><span>&minus; ' + CUR + " " + fmtNum(coffeeDiscountAmount()) + "</span></div>"
-      : "";
+    var units = coffeeUnits();
+    var discLine = units >= FREE_SHIP_MIN
+      ? '<div class="cart-disc"><span>' + esc(t("cart_free_ship")) + "</span><span>" + esc(t("deliv_free")) + "</span></div>"
+      : (units > 0 ? '<div class="cart-disc cart-disc--hint"><span>' + esc(t("cart_free_ship_hint").replace("{n}", FREE_SHIP_MIN - units)) + "</span></div>" : "");
     foot.innerHTML =
       discLine +
       '<div class="cart-total"><span>' + esc(t("cart_total")) + "</span><strong>" + cartTotalText() + "</strong></div>" +

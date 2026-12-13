@@ -22,8 +22,8 @@ Estado actual del sitio y lo que falta confirmar con el cliente.
 - **Menú**: ahora es demostrativo (solo foto + nombre). Se quitó la categoría "Otros".
 
 ## 1. Precios de tienda
-- Cafés cargados: Red Catuai 250g Gs 80.000 / 500g Gs 150.000 · Yellow Bourbon
-  igual · Ethiopian Yirgacheffe 250g Gs 150.000. (Con notas y recomendación barista.)
+- Cafés cargados: Red Catuai 250g Gs 85.000 / 500g Gs 160.000 · Yellow Bourbon
+  igual · Ethiopian Yirgacheffe 250g Gs 160.000. (Con notas y recomendación barista.)
 - **Falta precio** de: Juego de cafeteras, Timemore Kettle, Molino de café, Sombrilla,
   Termo, Vaso térmico → en `assets/js/data.js` (`store`, cambiar `price: null`).
 - Los precios están en **Guaraníes**. Si se quiere mostrar montos en R$/US$ en PT/EN,

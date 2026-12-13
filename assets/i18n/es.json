@@ -130,7 +130,7 @@
   "store_hero_eyebrow": "Tienda",
   "store_hero_title": "Café de origen único, tostado a pedido y enviado en 24 a 48 horas hábiles",
   "store_hero_p": "Café en grano, drip boxes y accesorios para preparar especialidad donde estés.",
-  "store_discount_note": "Promo café en grano: 2 unidades 10% · 3 o más 15% de descuento",
+  "store_discount_note": "Promo: comprando 3 cafés o más, el envío es gratis a todo el país",
   "store_note": "Precios en proceso de carga. Para comprar o consultar disponibilidad, escribinos por WhatsApp.",
 
   "contact_hero_eyebrow": "Contacto",
@@ -188,7 +188,8 @@
   "cart_greeting": "¡Hola Deux! Quiero hacer este pedido:",
   "cart_pending": "a confirmar",
   "cart_clear": "Vaciar carrito",
-  "cart_discount": "Descuento promocional de café",
+  "cart_free_ship": "Envío gratis a todo el país",
+  "cart_free_ship_hint": "Agregá {n} café(s) más y el envío es gratis a todo el país",
   "serve_hint": "Mirá cómo lo servimos:",
   "serve_dinein": "En taza",
   "serve_togo": "Para llevar",

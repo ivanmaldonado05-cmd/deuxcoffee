@@ -819,6 +819,7 @@ body.landing { overflow: hidden; }
 
 /* ===== Vaciar carrito + descuento café ===== */
 .cart-disc { display: flex; justify-content: space-between; font-size: var(--step--1); color: var(--amber-deep); margin-bottom: .5rem; }
+.cart-disc--hint { color: var(--ink-55); }
 .cart-clear { display: block; width: 100%; margin-top: .7rem; background: none; border: 0; color: var(--ink-55); font-family: var(--font-heading); text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cart-clear:hover { color: var(--amber-deep); }
 
