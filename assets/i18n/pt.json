@@ -252,5 +252,6 @@
   "lead_submit": "Entrar no site",
   "lead_err_name": "Preencha seu nome e sobrenome.",
   "lead_err_phone": "Digite um número válido (só números, com ou sem código do país).",
-  "lead_legal": "Usamos seus dados apenas para a Deux entrar em contato com você. Não compartilhamos com terceiros."
+  "lead_accept": "Aceito receber mensagens da Deux pelo WhatsApp (lembretes de compra, promoções e cursos). Posso cancelar quando quiser.",
+  "lead_legal": "Guardamos seus dados e sua atividade na loja para poder atender você. Não os vendemos."
 }

@@ -399,7 +399,7 @@
   var WA_GLYPH = '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.31-1.95 1.35-.5.05-.98.24-3.3-.69-2.79-1.1-4.55-3.97-4.69-4.16-.14-.19-1.13-1.5-1.13-2.86s.71-2.03.97-2.31c.24-.26.53-.32.71-.32h.5c.16.01.38-.06.59.45.24.58.82 2 .89 2.14.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.38-.42.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.16-.19.69-.8.87-1.08.18-.28.36-.23.61-.14.25.09 1.6.75 1.87.89.28.14.46.21.53.32.07.12.07.68-.17 1.35z"/></svg>';
 
   function cartLoad() { try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { cart = []; } }
-  function cartSave() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} }
+  function cartSave() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} cartTrack(); }
   function cartCount() { return cart.reduce(function (a, i) { return a + i.qty; }, 0); }
   function cartFind(id) { return cart.filter(function (i) { return i.id === id; })[0]; }
   function priceBase(price) { return price == null ? null : (typeof price === "object" ? price.gs : price); }
@@ -546,6 +546,7 @@
       var address = null;
       if (sel.key !== "pickup") { var inp = document.getElementById("deliv-address"); address = inp ? inp.value.trim() : ""; }
       var msg = buildOrderMessage(sel.label, address, sel.key !== "pickup" ? coords : null);
+      orderTrack(sel.label);
       window.open("https://wa.me/595973853007?text=" + encodeURIComponent(msg), "_blank", "noopener");
       m.close();
     });
@@ -634,12 +635,68 @@
   function leadJustDone() { return leadShown; }
   function whenLeadDone(fn) { if (leadDone()) fn(); else leadWaiters.push(fn); }
 
-  function leadSend(lead) {
+  /* ---------- Base de datos: visitas, registro y carritos (api/registro.php) ---------- */
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); });
+  }
+  var visitorMem = null;
+  function visitorId() {
+    if (visitorMem) return visitorMem;
+    try { visitorMem = localStorage.getItem("deux-vid"); } catch (e) {}
+    if (!visitorMem) { visitorMem = newId(); try { localStorage.setItem("deux-vid", visitorMem); } catch (e) {} }
+    return visitorMem;
+  }
+  function dbSend(accion, data) {
     var url = window.DEUX_DATA && window.DEUX_DATA.leadsEndpoint;
-    if (!url || lead.sent) return;
-    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead.data) })
-      .then(function (r) { if (r.ok) { lead.sent = true; leadSet(lead); } })
-      .catch(function () {});
+    if (!url || /\.github\.io$/.test(location.hostname)) return Promise.resolve(false); // GitHub Pages no tiene PHP
+    var body = { idioma: lang(), pagina: location.pathname.split("/").pop() || "index.html" };
+    Object.keys(data || {}).forEach(function (k) { body[k] = data[k]; });
+    body.accion = accion; body.visitante = visitorId();
+    return fetch(url, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return !!(j && j.ok); })
+      .catch(function () { return false; });
+  }
+  function trackVisit() {
+    try { if (sessionStorage.getItem("deux-visit")) return; sessionStorage.setItem("deux-visit", "1"); } catch (e) {}
+    dbSend("visita");
+  }
+
+  // Carrito: se avisa 1,5 s después del último cambio (o al salir de la página)
+  var CART_ID_KEY = "deux-cart-id";
+  var cartTimer = null;
+  function cartRef() { try { return JSON.parse(localStorage.getItem(CART_ID_KEY)); } catch (e) { return null; } }
+  function cartRefSet(v) { try { if (v) localStorage.setItem(CART_ID_KEY, JSON.stringify(v)); else localStorage.removeItem(CART_ID_KEY); } catch (e) {} }
+  function cartPayload(id) {
+    return { carrito: id, total: cart.length ? cartTotalNumber() : null,
+      items: cart.map(function (i) { return { nombre: i.name, cantidad: i.qty, molienda: i.grind || "" }; }) };
+  }
+  function cartTrackNow() {
+    if (!cartTimer) return;
+    clearTimeout(cartTimer); cartTimer = null;
+    var ref = cartRef();
+    if (!cart.length) {
+      if (ref && !ref.sent) dbSend("carrito", cartPayload(ref.id));
+      cartRefSet(null);
+      return;
+    }
+    if (!ref || ref.sent) { ref = { id: newId(), sent: false }; cartRefSet(ref); } // tras un pedido, empieza otro carrito
+    dbSend("carrito", cartPayload(ref.id));
+  }
+  function cartTrack() { clearTimeout(cartTimer); cartTimer = setTimeout(cartTrackNow, 1500); }
+  function orderTrack(entrega) {
+    clearTimeout(cartTimer); cartTimer = null;
+    var ref = cartRef() || { id: newId() };
+    ref.sent = true; cartRefSet(ref);
+    var p = cartPayload(ref.id); p.entrega = entrega;
+    dbSend("pedido", p);
+  }
+  window.addEventListener("pagehide", cartTrackNow);
+
+  function leadSend(lead) {
+    if (lead.sent) return;
+    dbSend("registro", lead.data).then(function (ok) { if (ok) { lead.sent = true; leadSet(lead); } });
   }
 
   var leadEl = null;
@@ -665,6 +722,7 @@
           f("lead-apellido", "lead_surname", "text", "family-name") +
         "</div>" +
         f("lead-tel", "lead_phone", "tel", "tel", "0981 123 456") +
+        '<label class="lead-pop__ok"><input id="lead-acepta" type="checkbox"' + (vals.acepta ? " checked" : "") + "><span>" + esc(t("lead_accept")) + "</span></label>" +
         '<p class="lead-pop__err" hidden></p>' +
         '<button class="btn lead-pop__submit" type="submit">' + esc(t("lead_submit")) + "</button>" +
         '<p class="lead-pop__legal">' + esc(t("lead_legal")) + "</p>" +
@@ -675,6 +733,7 @@
     ["lead-nombre", "lead-apellido", "lead-tel"].forEach(function (id) {
       var i = document.getElementById(id); o[id] = i ? i.value : "";
     });
+    var ok = document.getElementById("lead-acepta"); o.acepta = !!(ok && ok.checked);
     return o;
   }
   function leadBind() {
@@ -699,6 +758,7 @@
       }
       var lead = { sent: false, data: {
         nombre: nombre, apellido: apellido, telefono: tel,
+        acepta_mensajes: v.acepta, acepta_texto: v.acepta ? t("lead_accept") : "",
         idioma: lang(), pagina: location.pathname.split("/").pop() || "index.html",
         fecha: new Date().toISOString()
       } };
@@ -724,6 +784,7 @@
     setTimeout(function () {
       if (leadDone() || leadEl) return;
       leadShown = true;
+      dbSend("formulario");
       leadEl = el("div", "lead-pop");
       leadEl.innerHTML = leadHTML();
       document.body.appendChild(leadEl);
@@ -922,6 +983,7 @@
     cartLoad();
     cartInjectUI();
     cartRender();
+    trackVisit();
     initLeadForm();
     initCoursePopup();
     var y = document.querySelector("[data-year]");

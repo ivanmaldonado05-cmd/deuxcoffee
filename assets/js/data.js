@@ -114,13 +114,11 @@ window.DEUX_DATA = {
   ],
   coursesWhatsApp: "595973853007",
 
-  /* ---------- REGISTRO DE VISITANTES (pop-up obligatorio, una vez por navegador) ----------
-     leadsEndpoint: URL que recibe un POST con JSON
-       { nombre, apellido, telefono, idioma, pagina, fecha }
-     Mientras sea null, el formulario funciona pero NO guarda en ningún lado
-     (el registro queda pendiente en el navegador del visitante y se envía solo
-     la próxima vez que entre, una vez que haya un endpoint configurado). */
-  leadsEndpoint: null,
+  /* ---------- BASE DE DATOS ----------
+     Recibe visitas, registros del formulario y carritos. Instalación: db/LEEME.md
+     null = no se guarda nada. Lo que no se pudo enviar del formulario se
+     reintenta en la próxima página que abra esa persona. */
+  leadsEndpoint: "api/registro.php",
 
   /* opciones de molienda (pop-up al agregar café) */
   grindOptions: ["En grano", "Espresso", "V60 / Filtrado", "Prensa Francesa", "Moka", "No estoy seguro"]

@@ -938,3 +938,5 @@ html.lead-lock, html.lead-lock body { overflow: hidden; }
 @media (max-width: 420px) { .lead-pop__row { grid-template-columns: 1fr; gap: 0; } }
 .lead-pop__panel { position: relative; }
 .lead-pop__lang { position: absolute; top: .8rem; right: .8rem; transform: scale(.85); transform-origin: top right; }
+.lead-pop__ok { display: flex; align-items: flex-start; gap: .6rem; margin: .1rem 0 .9rem; font-size: .8rem; line-height: 1.4; color: var(--ink-70); cursor: pointer; }
+.lead-pop__ok input { flex: none; width: 18px; height: 18px; margin: .1rem 0 0; accent-color: var(--ink); }
