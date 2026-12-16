@@ -1,0 +1,6 @@
+# Las páginas: el navegador pregunta siempre si hay una versión nueva.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
