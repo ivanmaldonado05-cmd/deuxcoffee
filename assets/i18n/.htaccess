@@ -1,9 +1,13 @@
 # Mudanza del dominio (dic. 2026): quien tenía guardado el sitio viejo igual pide estos
 # textos al servidor. La primera vez se le borra la copia vieja; la cookie evita repetirlo.
 # Se puede eliminar este archivo a partir de febrero de 2027.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_COOKIE} !deux_cache=1
+  RewriteRule \.json$ - [E=DEUX_VIEJO:1]
+</IfModule>
 <IfModule mod_headers.c>
-  SetEnvIf Cookie "deux_cache=1" deux_limpio
   Header set Cache-Control "no-cache"
-  Header set Clear-Site-Data "\"cache\"" env=!deux_limpio
-  Header set Set-Cookie "deux_cache=1; Max-Age=5184000; Path=/; Secure; SameSite=Lax" env=!deux_limpio
+  Header set Clear-Site-Data '"cache"' env=DEUX_VIEJO
+  Header set Set-Cookie "deux_cache=1; Max-Age=5184000; Path=/; Secure; SameSite=Lax" env=DEUX_VIEJO
 </IfModule>
