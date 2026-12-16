@@ -1,0 +1,8 @@
+# Precios, textos y estilos: el navegador pregunta siempre si hay una versión nueva.
+# Las fotos siguen guardándose, así el sitio carga rápido.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|json)$">
+    Header unset Expires
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
